@@ -119,6 +119,77 @@
   .emailactions{display:flex;gap:8px;padding:10px 13px;border-top:1px solid var(--line);flex-wrap:wrap}
   .x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
   .savebar{font-size:12px;color:var(--muted);text-align:center;padding:6px 0 0}
+
+  /* ---- Orders log ---- */
+  .nav{display:flex;align-items:center;gap:10px}
+  .ordersbtn{background:transparent;color:#f4f2ea;border:1px solid #3d5a49;border-radius:6px;padding:9px 12px;
+    font-family:inherit;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .ordersbtn .badge{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;padding:0 6px;margin-left:6px;
+    font-size:11.5px;background:#5b7a66;color:#fff;text-align:center;letter-spacing:0}
+  .ordersbtn .badge.red{background:#c0392b}
+  @media(max-width:640px){
+    .brand{flex:1 1 100%}
+    .nav{flex:1 1 100%}
+    .plants{flex:1}
+    .plants button{flex:1;padding:9px 0}
+  }
+  .overlay.full{padding:0}
+  @media(min-width:641px){.overlay.full{padding:16px}}
+  @media(max-width:640px){
+    .sheet.log{height:100%;max-height:none;border-radius:0}
+    .sheet.log>header{padding-top:calc(14px + env(safe-area-inset-top))}
+    .sheet.log .sheetbody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  }
+  .sheethint{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.4}
+  .chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:9px 14px;font-family:inherit;font-size:13px;
+    font-weight:700;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .chip.red{color:#c0392b}
+  .chip.red.on{background:#c0392b;border-color:#c0392b;color:#fff}
+  .logtools{display:flex;gap:8px;margin-bottom:12px}
+  .ocard{background:#fff;border:1px solid var(--line);border-left:5px solid #b9b5a8;border-radius:8px;padding:12px;margin-bottom:10px}
+  .ocard.late{border-left-color:#c0392b;background:#fff6f4}
+  .ocard.done{border-left-color:var(--green)}
+  .ohead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .ohead b{font-size:15px;line-height:1.3;word-break:break-word}
+  .ptag{font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--tag);border:1px solid #d9c898;border-radius:4px;padding:2px 6px;white-space:nowrap}
+  .osub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+  .step{border:1px solid var(--line);border-radius:7px;background:#fff;padding:7px 2px;min-height:50px;font-family:inherit;
+    cursor:pointer;text-align:center;color:var(--ink)}
+  .step .sl{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .step .sd{display:block;font-size:12.5px;font-weight:600;margin-top:3px;white-space:nowrap}
+  .step.set{background:#eef5f0;border-color:#b9d3c1}
+  .step.todo{border-style:dashed}
+  .step.todo .sd{color:var(--green);font-weight:800;font-family:'Archivo',system-ui,sans-serif}
+  .step.late{border:2px solid #c0392b;background:#fdecea}
+  .step.late .sd{color:#c0392b}
+  .ostate{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .ostate.late{font-weight:800;color:#c0392b}
+  .linkbtn{border:0;background:none;padding:8px 0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green);cursor:pointer}
+  .linkbtn.danger{color:var(--red);margin-left:auto}
+  .orow{display:flex;gap:16px;align-items:center}
+  .oitems{margin:4px 0 0;padding:0;list-style:none;font-size:12.5px}
+  .oitems li{padding:4px 0;border-bottom:1px dotted var(--line)}
+  .settings{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}
+  .settings h4{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .settings .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+  .settings input{width:64px;flex:none;text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:16px;font-family:inherit}
+  .loggednote{font-size:12px;color:var(--green);font-weight:700;padding:0 13px 10px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));background:var(--green-deep);
+    color:#fff;padding:11px 18px;border-radius:22px;font-size:13.5px;font-weight:700;z-index:70;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+  .picker{position:fixed;inset:0;background:rgba(24,27,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+  @media(min-width:641px){.picker{align-items:center}}
+  .pickcard{background:#fff;width:100%;max-width:440px;border-radius:14px 14px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height:92vh;overflow:auto}
+  @media(min-width:641px){.pickcard{border-radius:12px}}
+  .pickcard h4{margin:0 0 4px;font-size:16px}
+  .pickcard p{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .pickcard .fieldgap{margin-bottom:12px}
+  .pickcard input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}
+  .pickcard select{width:100%;border:1px solid var(--line);border-radius:6px;padding:11px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .pickcard .actions{margin-top:14px}
 </style>
 </head>
 <body>
@@ -163,6 +234,74 @@
 
   var LS_KEY = "vitalix_order_draft_v1";
 
+  // ---- Orders log ----
+  // One entry per order email sent from the app (an order split across plants gets one entry per plant).
+  // Saved in this browser's localStorage, so it lives on this phone only. Export CSV for a backup.
+  var LOG_KEY = "vitalix_order_log_v1";
+  var LOG_SET_KEY = "vitalix_order_log_settings_v1";
+  // Overdue windows, in workdays (Mon-Fri; holidays not skipped). Also editable on the Orders screen.
+  var DEFAULT_LOG_SET = {confirmDays:2, shipDays:5};
+
+  function loadJSON(k,dflt){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?dflt:v; }catch(_){ return dflt; } }
+  function saveJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(_){ return false; } }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  function parseISO(iso){ var s=String(iso).split("-"); return new Date(+s[0],+s[1]-1,+s[2]); }
+  // workdays after fromISO, up to and including toISO
+  function workdaysBetween(fromISO,toISO){
+    if(!fromISO||!toISO||toISO<=fromISO) return 0;
+    var d=parseISO(fromISO), end=parseISO(toISO), n=0, guard=0;
+    while(guard++<4000){ d.setDate(d.getDate()+1); if(d>end) break; var w=d.getDay(); if(w!==0&&w!==6) n++; }
+    return n;
+  }
+  function plural(n,w){ return n+" "+w+(n===1?"":"s"); }
+  var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function fmtShort(iso){ if(!iso) return ""; var s=iso.split("-"), d=parseISO(iso);
+    return (s[0]===String(new Date().getFullYear()))? WD[d.getDay()]+" "+s[1]+"/"+s[2] : s[1]+"/"+s[2]+"/"+s[0].slice(2); }
+  function unitsOf(o){ return (o.lines||[]).reduce(function(s,l){return s+(+l.qty||0);},0); }
+  function orderStatus(o,set,today){
+    if(o.shipped) return {key:"done",late:false,
+      confirmDays:o.confirmed?workdaysBetween(o.submitted,o.confirmed):null,
+      shipDays:workdaysBetween(o.confirmed||o.submitted,o.shipped)};
+    if(o.confirmed){ var a=workdaysBetween(o.confirmed,today); return {key:"confirmed",days:a,late:a>set.shipDays}; }
+    var b=workdaysBetween(o.submitted,today); return {key:"submitted",days:b,late:b>set.confirmDays};
+  }
+  function statusText(st){
+    if(st.key==="done") return "Invoiced"+(st.confirmDays!=null?" · confirmed in "+plural(st.confirmDays,"workday")+", invoiced "+plural(st.shipDays,"workday")+" later":"");
+    if(st.key==="confirmed") return (st.late?"Not invoiced yet · ":"Waiting on invoice · ")+plural(st.days,"workday")+" since confirmed";
+    return (st.late?"No confirmation yet · ":"Waiting on confirmation · ")+plural(st.days,"workday")+" since submitted";
+  }
+  function csvCell(v){ v=(v==null)?"":String(v); if(/^[=+@]/.test(v)) v="'"+v;
+    return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+  function logToCSV(rows){
+    var head=["Submitted","Customer","Plant","PO #","Order date","Confirmed","Invoiced / shipped",
+      "Workdays to confirm","Workdays confirm to invoice","Status","Lines","Units","Items"];
+    var body=rows.map(function(r){ var o=r.o, st=r.st;
+      var status=o.shipped?"Invoiced":(o.confirmed?(st.late?"OVERDUE - not invoiced":"Waiting on invoice"):(st.late?"OVERDUE - not confirmed":"Waiting on confirmation"));
+      var items=(o.lines||[]).map(function(l){return l.qty+" x "+l.c+" "+l.d;}).join("; ")||o.items||"";
+      return [fmtDate(o.submitted),o.customer,o.plant,o.po,fmtDate(o.orderDate),fmtDate(o.confirmed),fmtDate(o.shipped),
+        o.confirmed?workdaysBetween(o.submitted,o.confirmed):"",
+        o.shipped&&o.confirmed?workdaysBetween(o.confirmed,o.shipped):"",
+        status,(o.lines||[]).length||"",unitsOf(o)||"",items];
+    });
+    return "﻿"+[head].concat(body).map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
+  }
+  function shareOrDownloadCSV(text){
+    var name="vitalix-order-log-"+todayISO()+".csv";
+    function download(){
+      var url=URL.createObjectURL(new Blob([text],{type:"text/csv"}));
+      var a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },2000);
+    }
+    try{
+      var file=new File([text],name,{type:"text/csv"});
+      if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:"Vitalix order log"}).catch(function(err){ if(!err||err.name!=="AbortError") download(); });
+        return;
+      }
+    }catch(_){}
+    download();
+  }
+
   function App(){
     var s0 = (function(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||{}; }catch(_){ return {}; } })();
     var pl=useState("NE"),plant=pl[0],setPlant=pl[1];
@@ -176,11 +315,103 @@
     var ck=useState(null),copiedKey=ck[0],setCopiedKey=ck[1];
     var ov=useState(false),orderView=ov[0],setOrderView=ov[1];
     var searchRef=useRef(null);
+    // orders log state
+    var di=useState(s0.orderId||uid()),orderId=di[0],setOrderId=di[1];
+    var lg=useState(function(){ var v=loadJSON(LOG_KEY,[]); return Array.isArray(v)?v:[]; }),log=lg[0],setLog=lg[1];
+    var ls=useState(function(){ return Object.assign({},DEFAULT_LOG_SET,loadJSON(LOG_SET_KEY,{})); }),logSet=ls[0],setLogSet=ls[1];
+    var lv=useState(false),logView=lv[0],setLogView=lv[1];
+    var lf=useState("open"),logFilter=lf[0],setLogFilter=lf[1];
+    var xp=useState(null),expanded=xp[0],setExpanded=xp[1];
+    var pk=useState(null),picker=pk[0],setPicker=pk[1];
+    var af=useState(null),addForm=af[0],setAddForm=af[1];
+    var ts=useState(null),toast=ts[0],setToast=ts[1];
+    var tk=useState(0),setTick=tk[1];
+    var logRef=useRef(log); logRef.current=log;
+    var toastTimer=useRef(null);
 
     // persist draft so a closed tab / locked phone doesn't lose the call
     useEffect(function(){
-      try{ localStorage.setItem(LS_KEY, JSON.stringify({customer:customer,po:po,date:date,notes:notes,lines:lines})); }catch(_){}
-    },[customer,po,date,notes,lines]);
+      try{ localStorage.setItem(LS_KEY, JSON.stringify({customer:customer,po:po,date:date,notes:notes,lines:lines,orderId:orderId})); }catch(_){}
+    },[customer,po,date,notes,lines,orderId]);
+
+    // re-check overdue flags when the app comes back on screen (it may have sat open overnight)
+    useEffect(function(){
+      function f(){ if(!document.hidden){ setTick(function(n){return n+1;}); } }
+      document.addEventListener("visibilitychange",f);
+      return function(){ document.removeEventListener("visibilitychange",f); };
+    },[]);
+
+    function showToast(msg){ setToast(msg); clearTimeout(toastTimer.current);
+      toastTimer.current=setTimeout(function(){setToast(null);},2400); }
+    function writeLog(next){ logRef.current=next; saveJSON(LOG_KEY,next); setLog(next); }
+    function sameCust(a,b){ return String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase(); }
+    function loggedEntry(g){
+      return logRef.current.find(function(o){ return o.draftId===orderId&&o.plant===g.id&&sameCust(o.customer,customer); })||null;
+    }
+    // called when an order email is opened in Mail or copied: that's the "submit"
+    function logSubmit(g){
+      var today=todayISO(), cur=logRef.current;
+      var i=cur.findIndex(function(o){ return o.draftId===orderId&&o.plant===g.id&&o.submitted===today&&sameCust(o.customer,customer); });
+      var data={customer:customer.trim(),po:po.trim(),orderDate:date,plant:g.id,
+        lines:g.lines.map(function(l){return {c:l.c,d:l.d,qty:l.qty};}),updatedAt:Date.now()};
+      var next;
+      if(i>=0){ next=cur.slice(); next[i]=Object.assign({},cur[i],data); }
+      else{ next=[Object.assign({id:uid(),draftId:orderId,submitted:today,confirmed:"",shipped:"",createdAt:Date.now()},data)].concat(cur); }
+      writeLog(next);
+      showToast(i>=0?"Orders log updated":"Added to Orders log ✓");
+    }
+    function openPicker(o,field){ setPicker({id:o.id,field:field,value:o[field]||todayISO(),had:!!o[field],err:""}); }
+    function savePicker(clear){
+      var p=picker, o=logRef.current.find(function(x){return x.id===p.id;});
+      if(!o){ setPicker(null); return; }
+      var v=clear?"":p.value, err="";
+      if(!clear){
+        if(!v) err="Pick a date.";
+        else if(v>todayISO()) err="That date is in the future.";
+        else if(p.field==="confirmed"&&v<o.submitted) err="Can't be before the order was submitted ("+fmtDate(o.submitted)+").";
+        else if(p.field==="shipped"&&v<(o.confirmed||o.submitted)) err="Can't be before the "+(o.confirmed?"confirmation ("+fmtDate(o.confirmed)+")":"submitted date ("+fmtDate(o.submitted)+")")+".";
+        else if(p.field==="submitted"&&((o.confirmed&&v>o.confirmed)||(o.shipped&&v>o.shipped))) err="Can't be after the confirmation or invoice date.";
+      }
+      if(err){ setPicker(Object.assign({},p,{err:err})); return; }
+      var patch={}; patch[p.field]=v; patch.updatedAt=Date.now();
+      writeLog(logRef.current.map(function(x){ return x.id===p.id?Object.assign({},x,patch):x; }));
+      setPicker(null);
+    }
+    function deleteEntry(o){
+      if(!confirm("Delete "+(o.customer||"this order")+" ("+o.plant+", "+fmtDate(o.submitted)+") from the log?")) return;
+      writeLog(logRef.current.filter(function(x){return x.id!==o.id;})); setExpanded(null);
+    }
+    function saveAddForm(){
+      var f=addForm, err="";
+      if(!f.customer.trim()) err="Enter a customer name.";
+      else if(!f.submitted) err="Pick the date you sent it.";
+      else if(f.submitted>todayISO()) err="That date is in the future.";
+      if(err){ setAddForm(Object.assign({},f,{err:err})); return; }
+      writeLog([{id:uid(),draftId:null,submitted:f.submitted,confirmed:"",shipped:"",createdAt:Date.now(),updatedAt:Date.now(),
+        customer:f.customer.trim(),po:f.po.trim(),orderDate:f.submitted,plant:f.plant,lines:[],items:f.items.trim()}].concat(logRef.current));
+      setAddForm(null); setLogFilter("open"); showToast("Added to Orders log ✓");
+    }
+    function setWindow(k,raw){
+      var n=parseInt(String(raw).replace(/\D/g,""),10); if(isNaN(n)) n=0; n=Math.min(30,Math.max(0,n));
+      var next=Object.assign({},logSet); next[k]=n; setLogSet(next); saveJSON(LOG_SET_KEY,next);
+    }
+    function copyCSV(text){
+      function ok(){ showToast("CSV copied ✓"); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok,fb); } else fb();
+      function fb(){ var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.focus(); ta.select(); try{document.execCommand("copy");}catch(_){}
+        document.body.removeChild(ta); ok(); }
+    }
+
+    var today=todayISO();
+    var logRows=log.slice().sort(function(a,b){
+      if(a.submitted!==b.submitted) return a.submitted<b.submitted?1:-1;
+      return (b.createdAt||0)-(a.createdAt||0);
+    }).map(function(o){ return {o:o,st:orderStatus(o,logSet,today)}; });
+    var nOpen=logRows.filter(function(r){return !r.o.shipped;}).length;
+    var nLate=logRows.filter(function(r){return r.st.late;}).length;
+    var shownRows=logRows.filter(function(r){
+      return logFilter==="all"?true:logFilter==="late"?r.st.late:!r.o.shipped; });
 
     var items = CATALOG[plant]||[];
 
@@ -207,7 +438,7 @@
     function bump(c,d){ setLines(function(p){return p.map(function(l){return l.c===c?Object.assign({},l,{qty:Math.max(1,l.qty+d)}):l;});}); }
     function removeLine(c){ setLines(function(p){return p.filter(function(l){return l.c!==c;});}); }
     function newOrder(){ if(!confirm("Clear this order and start a new one?"))return;
-      setLines([]);setCustomer("");setPo("");setNotes("");setDate(todayISO());setOrderView(false); }
+      setLines([]);setCustomer("");setPo("");setNotes("");setDate(todayISO());setOrderView(false);setOrderId(uid()); }
 
     var totalUnits = lines.reduce(function(s,l){return s+l.qty;},0);
 
@@ -253,12 +484,18 @@
           e("h1",null,"Vitalix Order Builder"),
           e("span",null,"Dealer orders → "+ORDER_EMAIL)
         ),
-        e("div",{className:"plants",role:"tablist","aria-label":"Plant"},
-          PLANTS.map(function(p){
-            var has=lines.some(function(l){return l.plant===p.id;});
-            return e("button",{key:p.id,className:plant===p.id?"on":"",onClick:function(){setPlant(p.id);},title:p.label},
-              p.id, has?e("span",{className:"dot"}):null);
-          })
+        e("div",{className:"nav"},
+          e("div",{className:"plants",role:"tablist","aria-label":"Plant"},
+            PLANTS.map(function(p){
+              var has=lines.some(function(l){return l.plant===p.id;});
+              return e("button",{key:p.id,className:plant===p.id?"on":"",onClick:function(){setPlant(p.id);},title:p.label},
+                p.id, has?e("span",{className:"dot"}):null);
+            })
+          ),
+          e("button",{className:"ordersbtn",onClick:function(){setLogFilter(nLate?"late":"open");setLogView(true);},
+              "aria-label":"Orders log"+(nLate?", "+nLate+" overdue":nOpen?", "+nOpen+" open":"")},
+            "Orders",
+            (nLate||nOpen)?e("span",{className:"badge"+(nLate?" red":"")},nLate||nOpen):null)
         )
       ),
       e("div",{className:"wrap"},
@@ -358,24 +595,138 @@
             e("button",{className:"x",onClick:function(){setOrderView(false);},"aria-label":"Close"},"\u00d7")
           ),
           e("div",{className:"sheetbody"},
+            e("div",{className:"sheethint"},"Opening or copying an email below adds it to your Orders log with today as the submit date."),
             plantGroups.map(function(g){
               var em=emailFor(g);
               var full="To: "+ORDER_EMAIL+"\nSubject: "+em.subject+"\n\n"+em.body;
+              var logged=loggedEntry(g);
               return e("div",{className:"emailcard",key:g.id},
                 e("div",{className:"emailmeta"},
                   e("div",null,e("b",null,"To: "),e("span",{className:"mono"},ORDER_EMAIL)),
                   e("div",null,e("b",null,"Subject: "),em.subject)),
                 e("pre",null,em.body),
                 e("div",{className:"emailactions"},
-                  e("button",{className:"btn primary sm",onClick:function(){openMail(g);}},"Open in Apple Mail"),
-                  e("button",{className:"btn ghost sm",onClick:function(){copyText(full,g.id);}},copiedKey===g.id?"Copied \u2713":"Copy full email"),
-                  e("button",{className:"btn ghost sm",onClick:function(){copyText(em.body,g.id+"b");}},copiedKey===g.id+"b"?"Copied \u2713":"Copy body only")
-                )
+                  e("button",{className:"btn primary sm",onClick:function(){logSubmit(g);openMail(g);}},"Open in Apple Mail"),
+                  e("button",{className:"btn ghost sm",onClick:function(){logSubmit(g);copyText(full,g.id);}},copiedKey===g.id?"Copied \u2713":"Copy full email"),
+                  e("button",{className:"btn ghost sm",onClick:function(){logSubmit(g);copyText(em.body,g.id+"b");}},copiedKey===g.id+"b"?"Copied \u2713":"Copy body only")
+                ),
+                logged?e("div",{className:"loggednote"},"\u2713 In Orders log \u00b7 submitted "+fmtDate(logged.submitted)):null
               );
             })
           )
         )
-      ):null
+      ):null,
+
+      // ---- Orders log screen ----
+      logView?e("div",{className:"overlay full",onClick:function(){setLogView(false);}},
+        e("div",{className:"sheet log",onClick:function(ev){ev.stopPropagation();}},
+          e("header",null,
+            e("h3",null,"Orders log"),
+            e("button",{className:"x",onClick:function(){setLogView(false);},"aria-label":"Close"},"\u00d7")
+          ),
+          e("div",{className:"sheetbody"},
+            e("div",{className:"chips",role:"tablist"},
+              [["open","Open",nOpen],["late","Overdue",nLate],["all","All",log.length]].map(function(c){
+                return e("button",{key:c[0],className:"chip"+(c[0]==="late"&&nLate?" red":"")+(logFilter===c[0]?" on":""),
+                  onClick:function(){setLogFilter(c[0]);}},c[1]+" ("+c[2]+")");
+              })
+            ),
+            e("div",{className:"logtools"},
+              e("button",{className:"btn ghost sm",onClick:function(){
+                setAddForm({customer:"",plant:"NE",po:"",submitted:todayISO(),items:"",err:""});}},"+ Add order"),
+              e("button",{className:"btn ghost sm",disabled:!log.length,onClick:function(){shareOrDownloadCSV(logToCSV(logRows));}},"Export CSV"),
+              e("button",{className:"btn ghost sm",disabled:!log.length,onClick:function(){copyCSV(logToCSV(logRows));}},"Copy CSV")
+            ),
+            shownRows.length===0?e("div",{className:"empty"},
+              log.length===0?"No orders logged yet. When you open or copy an order email, it shows up here."
+              :logFilter==="late"?"Nothing overdue.":"No open orders. Everything logged has been invoiced."):null,
+            shownRows.map(function(r){
+              var o=r.o, st=r.st, isX=expanded===o.id, nl=(o.lines||[]).length, un=unitsOf(o);
+              var sub=[nl?plural(nl,"line")+", "+plural(un,"unit"):(o.items||"No items listed"), o.po?"PO "+o.po:null].filter(Boolean).join(" \u00b7 ");
+              function step(field,label,late){
+                var v=o[field];
+                return e("button",{className:"step "+(v?"set":"todo")+(late?" late":""),onClick:function(){openPicker(o,field);},
+                    "aria-label":label+(v?" "+fmtDate(v)+", tap to change":", not recorded, tap to add the date")},
+                  e("span",{className:"sl"},label),
+                  e("span",{className:"sd mono"},v?fmtShort(v):"+ Add date"));
+              }
+              return e("div",{key:o.id,className:"ocard"+(st.late?" late":"")+(o.shipped?" done":"")},
+                e("div",{className:"ohead"},
+                  e("b",null,o.customer||"\u2014"),
+                  e("span",{className:"ptag",title:plantLabel(o.plant)},o.plant)),
+                e("div",{className:"osub"},sub),
+                e("div",{className:"steps"},
+                  step("submitted","Submitted",false),
+                  step("confirmed","Confirmed",st.late&&st.key==="submitted"),
+                  step("shipped","Invoiced",st.late&&st.key==="confirmed")),
+                e("div",{className:"ostate"+(st.late?" late":"")},statusText(st)),
+                e("div",{className:"orow"},
+                  e("button",{className:"linkbtn",onClick:function(){setExpanded(isX?null:o.id);}},isX?"Hide details":"Details"),
+                  isX?e("button",{className:"linkbtn danger",onClick:function(){deleteEntry(o);}},"Delete"):null),
+                isX?e("div",null,
+                  e("div",{className:"osub"},plantLabel(o.plant)+" plant \u00b7 order date "+fmtDate(o.orderDate||o.submitted)),
+                  nl?e("ul",{className:"oitems"},o.lines.map(function(l){
+                    return e("li",{key:l.c},e("b",{className:"mono"},l.qty+"\u00d7 "),l.d,e("span",{className:"mono",style:{color:"var(--muted)",fontSize:"11px"}}," "+l.c));
+                  })):(o.items?e("div",{className:"osub",style:{color:"var(--ink)"}},o.items):null)
+                ):null
+              );
+            }),
+            e("div",{className:"settings"},
+              e("h4",null,"Overdue flags (workdays, Mon\u2013Fri)"),
+              e("div",{className:"srow"},e("span",null,"Red if no confirmation after"),
+                e("input",{type:"text",inputMode:"numeric","aria-label":"Workdays to wait for confirmation",value:logSet.confirmDays,
+                  onChange:function(ev){setWindow("confirmDays",ev.target.value);}})),
+              e("div",{className:"srow"},e("span",null,"Red if confirmed but no invoice after"),
+                e("input",{type:"text",inputMode:"numeric","aria-label":"Workdays to wait for invoice after confirmation",value:logSet.shipDays,
+                  onChange:function(ev){setWindow("shipDays",ev.target.value);}}))
+            ),
+            e("div",{className:"hint",style:{marginTop:"12px"}},
+              "The log is saved on this phone, in this app only. Export a CSV now and then as a backup.")
+          )
+        )
+      ):null,
+
+      // ---- date picker / add-by-hand sheet ----
+      picker?(function(){
+        var o=log.find(function(x){return x.id===picker.id;})||{};
+        var titles={submitted:"Date you sent the order",confirmed:"Date the confirmation email came",shipped:"Date the invoice (shipped) email came"};
+        return e("div",{className:"picker",onClick:function(){setPicker(null);}},
+          e("div",{className:"pickcard",onClick:function(ev){ev.stopPropagation();},role:"dialog","aria-label":titles[picker.field]},
+            e("h4",null,titles[picker.field]),
+            e("p",null,(o.customer||"")+" \u00b7 "+(o.plant||"")+(o.po?" \u00b7 PO "+o.po:"")+". Use the date on the email, not the day you're entering it."),
+            e("input",{type:"date",value:picker.value,max:todayISO(),
+              min:picker.field==="confirmed"?o.submitted:picker.field==="shipped"?(o.confirmed||o.submitted):undefined,
+              onChange:function(ev){setPicker(Object.assign({},picker,{value:ev.target.value,err:""}));}}),
+            picker.err?e("div",{className:"warn",style:{textAlign:"left"}},picker.err):null,
+            e("div",{className:"actions"},
+              e("button",{className:"btn primary",onClick:function(){savePicker(false);}},"Save"),
+              (picker.had&&picker.field!=="submitted")?e("button",{className:"btn ghost",onClick:function(){savePicker(true);}},"Clear"):null,
+              e("button",{className:"btn ghost",onClick:function(){setPicker(null);}},"Cancel"))
+          )
+        );
+      })():null,
+      addForm?e("div",{className:"picker",onClick:function(){setAddForm(null);}},
+        e("div",{className:"pickcard",onClick:function(ev){ev.stopPropagation();},role:"dialog","aria-label":"Add an order by hand"},
+          e("h4",null,"Add an order by hand"),
+          e("p",null,"For an order you sent some other way. You can add the confirmation and invoice dates after."),
+          e("div",{className:"fieldgap"},e("label",{htmlFor:"af-c"},"Customer name"),
+            e("input",{id:"af-c",type:"text",value:addForm.customer,onChange:function(ev){setAddForm(Object.assign({},addForm,{customer:ev.target.value,err:""}));}})),
+          e("div",{className:"fieldgap"},e("label",{htmlFor:"af-p"},"Plant"),
+            e("select",{id:"af-p",value:addForm.plant,onChange:function(ev){setAddForm(Object.assign({},addForm,{plant:ev.target.value}));}},
+              PLANTS.map(function(p){return e("option",{key:p.id,value:p.id},p.id+" \u2014 "+p.label);}))),
+          e("div",{className:"fieldgap"},e("label",{htmlFor:"af-d"},"Date sent"),
+            e("input",{id:"af-d",type:"date",value:addForm.submitted,max:todayISO(),onChange:function(ev){setAddForm(Object.assign({},addForm,{submitted:ev.target.value,err:""}));}})),
+          e("div",{className:"fieldgap"},e("label",{htmlFor:"af-po"},"PO # (optional)"),
+            e("input",{id:"af-po",type:"text",value:addForm.po,onChange:function(ev){setAddForm(Object.assign({},addForm,{po:ev.target.value}));}})),
+          e("div",{className:"fieldgap"},e("label",{htmlFor:"af-i"},"What was ordered (optional)"),
+            e("input",{id:"af-i",type:"text",value:addForm.items,placeholder:"e.g. 1 load HM tubs",onChange:function(ev){setAddForm(Object.assign({},addForm,{items:ev.target.value}));}})),
+          addForm.err?e("div",{className:"warn",style:{textAlign:"left"}},addForm.err):null,
+          e("div",{className:"actions"},
+            e("button",{className:"btn primary",onClick:saveAddForm},"Add"),
+            e("button",{className:"btn ghost",onClick:function(){setAddForm(null);}},"Cancel"))
+        )
+      ):null,
+      toast?e("div",{className:"toast",role:"status"},toast):null
     );
   }
 
