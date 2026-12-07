@@ -134,9 +134,22 @@
   var useState = React.useState, useMemo = React.useMemo, useRef = React.useRef, useEffect = React.useEffect;
 
   var RAW = window.CATALOG_DATA;
-  // normalize array-of-arrays [code,desc] -> {c,d}
+
+  // Brand = first word of the product name (e.g. "Vitalix", "MLS", "HM", "Rio").
+  // Toll-milled brands listed under a plant are hidden on that plant's tab.
+  // To hide a brand at another plant, add it to that plant's list.
+  var HIDDEN_BRANDS = {
+    ND: ["Rio","By-O-reg+","FAMO","ADM","Anipro"]
+  };
+  function brandOf(desc){ return (String(desc).trim().split(/\s+/)[0]||""); }
+
+  // normalize array-of-arrays [code,desc] -> {c,d,b}, dropping hidden brands
   var CATALOG = {};
-  Object.keys(RAW).forEach(function(k){ CATALOG[k] = RAW[k].map(function(a){return {c:a[0], d:a[1]};}); });
+  Object.keys(RAW).forEach(function(k){
+    var hide = (HIDDEN_BRANDS[k]||[]).map(function(s){return s.toLowerCase();});
+    CATALOG[k] = RAW[k].map(function(a){return {c:a[0], d:a[1], b:brandOf(a[1])};})
+      .filter(function(it){ return hide.indexOf(it.b.toLowerCase())<0; });
+  });
 
   var ORDER_EMAIL = "orders@vitalix.com";
   var PLANTS = [
@@ -155,7 +168,8 @@
     var pl=useState("NE"),plant=pl[0],setPlant=pl[1];
     var cu=useState(s0.customer||""),customer=cu[0],setCustomer=cu[1];
     var pv=useState(s0.po||""),po=pv[0],setPo=pv[1];
-    var dt=useState(s0.date||todayISO()),date=dt[0],setDate=dt[1];
+    // a saved draft keeps its date only if it's today or later; an old date resets to today
+    var dt=useState((s0.date&&s0.date>=todayISO())?s0.date:todayISO()),date=dt[0],setDate=dt[1];
     var nt=useState(s0.notes||""),notes=nt[0],setNotes=nt[1];
     var se=useState(""),search=se[0],setSearch=se[1];
     var ln=useState(s0.lines||[]),lines=ln[0],setLines=ln[1];
