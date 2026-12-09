@@ -148,6 +148,7 @@
   .chip.red{color:#c0392b}
   .chip.red.on{background:#c0392b;border-color:#c0392b;color:#fff}
   .logtools{display:flex;gap:8px;margin-bottom:12px}
+  .movebox{background:var(--tag);border:1px solid #e2cf9c;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.4}
   .ocard{background:#fff;border:1px solid var(--line);border-left:5px solid #b9b5a8;border-radius:8px;padding:12px;margin-bottom:10px}
   .ocard.late{border-left-color:#c0392b;background:#fff6f4}
   .ocard.done{border-left-color:var(--green)}
@@ -326,6 +327,7 @@
     var af=useState(null),addForm=af[0],setAddForm=af[1];
     var ts=useState(null),toast=ts[0],setToast=ts[1];
     var tk=useState(0),setTick=tk[1];
+    var mv=useState(null),moveText=mv[0],setMoveText=mv[1];
     var logRef=useRef(log); logRef.current=log;
     var toastTimer=useRef(null);
 
@@ -394,6 +396,16 @@
     function setWindow(k,raw){
       var n=parseInt(String(raw).replace(/\D/g,""),10); if(isNaN(n)) n=0; n=Math.min(30,Math.max(0,n));
       var next=Object.assign({},logSet); next[k]=n; setLogSet(next); saveJSON(LOG_SET_KEY,next);
+    }
+    function moveCode(){
+      var draft=null; try{ draft=JSON.parse(localStorage.getItem(LS_KEY)); }catch(_){}
+      return "VITALIX-ORDERS "+JSON.stringify({v:1,exported:todayISO(),log:logRef.current,settings:logSet,draft:draft});
+    }
+    function copyMove(){
+      var t=moveText||moveCode();
+      function ok(){ showToast("Copied ✓ Now paste it in the new app"); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+      function fb(){ var ta=document.getElementById("mvtext"); if(ta){ ta.focus(); ta.select(); try{document.execCommand("copy");}catch(_){} } ok(); }
     }
     function copyCSV(text){
       function ok(){ showToast("CSV copied ✓"); }
@@ -637,6 +649,11 @@
               e("button",{className:"btn ghost sm",disabled:!log.length,onClick:function(){shareOrDownloadCSV(logToCSV(logRows));}},"Export CSV"),
               e("button",{className:"btn ghost sm",disabled:!log.length,onClick:function(){copyCSV(logToCSV(logRows));}},"Copy CSV")
             ),
+            e("div",{className:"movebox"},
+              e("b",null,"Moving to your private Claude page?"),
+              e("span",null," Tap below, then paste in the new app's Orders log under “Bring over orders”."),
+              e("button",{className:"btn primary sm",style:{width:"100%",marginTop:"8px"},onClick:function(){setMoveText(moveCode());}},
+                "Copy orders for new app ("+log.length+")")),
             shownRows.length===0?e("div",{className:"empty"},
               log.length===0?"No orders logged yet. When you open or copy an order email, it shows up here."
               :logFilter==="late"?"Nothing overdue.":"No open orders. Everything logged has been invoiced."):null,
@@ -724,6 +741,16 @@
           e("div",{className:"actions"},
             e("button",{className:"btn primary",onClick:saveAddForm},"Add"),
             e("button",{className:"btn ghost",onClick:function(){setAddForm(null);}},"Cancel"))
+        )
+      ):null,
+      moveText?e("div",{className:"picker",onClick:function(){setMoveText(null);}},
+        e("div",{className:"pickcard",onClick:function(ev){ev.stopPropagation();},role:"dialog","aria-label":"Copy orders for new app"},
+          e("h4",null,"Copy orders for the new app"),
+          e("p",null,"This holds your "+log.length+" logged order"+(log.length===1?"":"s")+", your overdue settings and the order you're building. Tap Copy, open the new app, go to Orders, tap “Bring over orders” and paste."),
+          e("textarea",{id:"mvtext",readOnly:true,value:moveText,style:{height:"110px",fontSize:"12px"},onFocus:function(ev){ev.target.select();}}),
+          e("div",{className:"actions"},
+            e("button",{className:"btn primary",onClick:copyMove},"Copy"),
+            e("button",{className:"btn ghost",onClick:function(){setMoveText(null);}},"Close"))
         )
       ):null,
       toast?e("div",{className:"toast",role:"status"},toast):null
