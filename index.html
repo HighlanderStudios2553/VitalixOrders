@@ -191,6 +191,39 @@
   .pickcard input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}
   .pickcard select{width:100%;border:1px solid var(--line);border-radius:6px;padding:11px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
   .pickcard .actions{margin-top:14px}
+
+  /* ---- Tub totals report + backup ---- */
+  .reportbtn{width:100%;margin-bottom:12px}
+  .rfilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .rfilters .full{grid-column:1/-1}
+  .rfilters label{margin-bottom:3px}
+  .rsel{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink);
+    -webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+  .mstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:12px}
+  .mcell{border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 0;text-align:center;font-family:inherit;cursor:pointer;color:var(--ink)}
+  .mcell .ml{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .mcell .mv{display:block;font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-top:1px}
+  .mcell.zero .mv{color:#b9b5a8}
+  .mcell.on{background:var(--green);border-color:var(--green);color:#fff}
+  .mcell.on .ml{color:#cfe0d4}
+  .rtotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .rbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 4px;text-align:center}
+  .rbox b{display:block;font-size:17px;font-family:'IBM Plex Mono',monospace;line-height:1.2}
+  .rbox span{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .rcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+  .rhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .rhead b{font-size:15px;line-height:1.3;word-break:break-word}
+  .rhead .rt{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;white-space:nowrap}
+  .rsub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ritems{list-style:none;margin:8px 0 0;padding:0}
+  .ritems li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px dotted var(--line);font-size:13px;align-items:baseline}
+  .ritems .q{font-family:'IBM Plex Mono',monospace;font-weight:700;text-align:right}
+  .ritems .lb{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .ritems .cd{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
+  .backupbox .brow{display:flex;gap:8px;margin-top:8px}
+  .backupbox .bstate{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+  .backupbox .bstate.late{color:#c0392b;font-weight:800}
 </style>
 </head>
 <body>
@@ -286,22 +319,131 @@
     });
     return "﻿"+[head].concat(body).map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
   }
-  function shareOrDownloadCSV(text){
-    var name="vitalix-order-log-"+todayISO()+".csv";
+  function shareOrDownloadCSV(text){ shareOrDownloadFile(text,"vitalix-order-log-"+todayISO()+".csv","text/csv","Vitalix order log"); }
+  function shareOrDownloadFile(text,name,type,title){
     function download(){
-      var url=URL.createObjectURL(new Blob([text],{type:"text/csv"}));
+      var url=URL.createObjectURL(new Blob([text],{type:type}));
       var a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click();
       setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },2000);
     }
     try{
-      var file=new File([text],name,{type:"text/csv"});
+      var file=new File([text],name,{type:type});
       if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
-        navigator.share({files:[file],title:"Vitalix order log"}).catch(function(err){ if(!err||err.name!=="AbortError") download(); });
+        navigator.share({files:[file],title:title}).catch(function(err){ if(!err||err.name!=="AbortError") download(); });
         return;
       }
     }catch(_){}
     download();
   }
+
+  // ---- Tub totals report ----
+  // Counts come from the item lines saved with each logged order. Orders are placed in a month by their
+  // order date (the date on the order email). Orders added by hand have no item lines and are not counted.
+  var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  // pounds per tub: from "200 LB" in the item name, else from the code (e.g. 10018.P125E -> 125); 0 if unknown
+  function lbsEach(l){
+    var m=String(l.d||"").match(/(\d[\d,]*)\s*LBS?\b/i); if(m) return +m[1].replace(/,/g,"");
+    m=String(l.c||"").match(/\.[A-Z]+(\d{2,4})/i); return m?+m[1]:0;
+  }
+  function entryDate(o){ var d=String(o.orderDate||o.submitted||""); return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:""; }
+  function custKey(n){ return String(n||"").trim().replace(/\s+/g," ").toLowerCase(); }
+  function fmtNum(n){ return Number(n||0).toLocaleString("en-US"); }
+  // newest spelling of each customer name, keyed by custKey
+  function customerNames(log){
+    var best={};
+    log.forEach(function(o){ var k=custKey(o.customer); if(!k) return; var t=o.updatedAt||o.createdAt||0;
+      if(!best[k]||t>=best[k].t) best[k]={t:t,name:String(o.customer).trim().replace(/\s+/g," ")}; });
+    var out={}; Object.keys(best).forEach(function(k){ out[k]=best[k].name; }); return out;
+  }
+  function reportYears(log,thisYear){
+    var ys={}; ys[thisYear]=1; log.forEach(function(o){ var d=entryDate(o); if(d) ys[+d.slice(0,4)]=1; });
+    return Object.keys(ys).map(Number).sort(function(a,b){return b-a;});
+  }
+  // year: number; month: 0 = whole year, 1-12; cust: custKey or "" for all
+  function buildReport(log,year,month,cust){
+    var names=customerNames(log), y=String(year);
+    var r={year:year,month:month,cust:cust,byMonth:[0,0,0,0,0,0,0,0,0,0,0,0],orders:0,tubs:0,lbs:0,noWeight:0,skipped:0,
+      customers:[],products:[],yearCustomers:[]};
+    var C={}, P={}, YC={};
+    log.forEach(function(o){
+      var d=entryDate(o); if(!d||d.slice(0,4)!==y) return;
+      var k=custKey(o.customer); if(k) YC[k]=names[k];
+      if(cust&&k!==cust) return;
+      var m=+d.slice(5,7), inPeriod=!month||m===month;
+      var lines=(o.lines||[]).filter(function(l){ return (+l.qty||0)>0; });
+      if(!lines.length){ if(inPeriod) r.skipped++; return; }
+      lines.forEach(function(l){ r.byMonth[m-1]+=+l.qty; });
+      if(!inPeriod) return;
+      r.orders++;
+      var c=C[k]||(C[k]={key:k,name:names[k]||"(no name)",orders:0,tubs:0,lbs:0,items:{}});
+      c.orders++;
+      lines.forEach(function(l){
+        var q=+l.qty, each=lbsEach(l), code=String(l.c||"");
+        var it=c.items[code]||(c.items[code]={c:code,d:l.d||"",each:each,qty:0,lbs:0});
+        it.qty+=q; it.lbs+=q*each; c.tubs+=q; c.lbs+=q*each;
+        var p=P[code]||(P[code]={c:code,d:l.d||"",each:each,qty:0,lbs:0,custs:{}});
+        p.qty+=q; p.lbs+=q*each; p.custs[k]=1;
+        r.tubs+=q; r.lbs+=q*each; if(!each) r.noWeight+=q;
+      });
+    });
+    function byQty(a,b){ return b.qty-a.qty||String(a.d).localeCompare(String(b.d)); }
+    r.customers=Object.keys(C).map(function(k){ var c=C[k];
+      c.items=Object.keys(c.items).map(function(x){return c.items[x];}).sort(byQty); return c; })
+      .sort(function(a,b){ return b.tubs-a.tubs||a.name.localeCompare(b.name); });
+    r.products=Object.keys(P).map(function(x){ var p=P[x]; p.nCust=Object.keys(p.custs).length; delete p.custs; return p; }).sort(byQty);
+    r.yearCustomers=Object.keys(YC).map(function(k){return {key:k,name:YC[k]};}).sort(function(a,b){return a.name.localeCompare(b.name);});
+    return r;
+  }
+  function periodLabel(year,month){ return (month?MONTHS[month-1]+" ":"")+year; }
+  function reportToCSV(r,mode){
+    var period=periodLabel(r.year,r.month), rows;
+    if(mode==="product"){
+      rows=[["Period","Product code","Product","Tubs","Lb per tub","Total lb","Customers"]].concat(
+        r.products.map(function(p){ return [period,p.c,p.d,p.qty,p.each||"",p.each?p.lbs:"",p.nCust]; }));
+    } else {
+      rows=[["Period","Customer","Product code","Product","Tubs","Lb per tub","Total lb"]];
+      r.customers.forEach(function(c){ c.items.forEach(function(it){ rows.push([period,c.name,it.c,it.d,it.qty,it.each||"",it.each?it.lbs:""]); }); });
+    }
+    return "\ufeff"+rows.map(function(x){return x.map(csvCell).join(",");}).join("\r\n");
+  }
+
+  // ---- Backup ----
+  // A backup file holds the whole Orders log and the overdue settings. Restoring adds orders that aren't on
+  // this phone and updates ones that are, when the backup copy is newer. Nothing on the phone is deleted.
+  var BACKUP_KEY="vitalix_order_last_backup_v1";
+  function backupText(log,settings){
+    return JSON.stringify({app:"vitalix-order-builder",kind:"backup",v:1,exported:todayISO(),log:log,settings:settings},null,1);
+  }
+  function validEntry(o){ return o&&typeof o==="object"&&typeof o.id==="string"&&o.id&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.submitted||"")); }
+  // accepts a backup file, or the older "VITALIX-ORDERS {...}" copy code
+  function parseBackup(text){
+    var t=String(text||"").replace(/^\ufeff/,"").trim();
+    if(/^VITALIX-ORDERS\s/.test(t)) t=t.replace(/^VITALIX-ORDERS\s+/,"");
+    var obj; try{ obj=JSON.parse(t); }catch(_){ return {error:"That file isn't an Order Builder backup."}; }
+    if(!obj||!Array.isArray(obj.log)) return {error:"That file isn't an Order Builder backup."};
+    var log=obj.log.filter(validEntry);
+    if(obj.log.length&&!log.length) return {error:"That backup has no orders this app can read."};
+    var settings=null;
+    if(obj.settings&&typeof obj.settings==="object"){
+      settings={};
+      ["confirmDays","shipDays"].forEach(function(k){ var n=parseInt(obj.settings[k],10); if(!isNaN(n)) settings[k]=Math.min(30,Math.max(0,n)); });
+    }
+    return {log:log,settings:settings,exported:typeof obj.exported==="string"?obj.exported:""};
+  }
+  function mergeLogs(cur,incoming){
+    var idx={}, next=cur.slice(), added=0, updated=0;
+    next.forEach(function(o,i){ idx[o.id]=i; });
+    incoming.forEach(function(o){
+      if(idx.hasOwnProperty(o.id)){
+        var i=idx[o.id];
+        if((o.updatedAt||0)>(next[i].updatedAt||0)){ next[i]=o; updated++; }
+      } else { idx[o.id]=next.length; next.push(o); added++; }
+    });
+    next.sort(function(a,b){ if(a.submitted!==b.submitted) return a.submitted<b.submitted?1:-1; return (b.createdAt||0)-(a.createdAt||0); });
+    return {next:next,added:added,updated:updated};
+  }
+  function daysSince(iso,today){ if(!iso) return null; return Math.round((parseISO(today)-parseISO(iso))/86400000); }
 
   function App(){
     var s0 = (function(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||{}; }catch(_){ return {}; } })();
@@ -328,6 +470,13 @@
     var ts=useState(null),toast=ts[0],setToast=ts[1];
     var tk=useState(0),setTick=tk[1];
     var mv=useState(null),moveText=mv[0],setMoveText=mv[1];
+    var rv=useState(false),reportView=rv[0],setReportView=rv[1];
+    var ry=useState(new Date().getFullYear()),rYear=ry[0],setRYear=ry[1];
+    var rmo=useState(0),rMonth=rmo[0],setRMonth=rmo[1];
+    var rc=useState(""),rCust=rc[0],setRCust=rc[1];
+    var rmd=useState("customer"),rMode=rmd[0],setRMode=rmd[1];
+    var lb=useState(function(){ return loadJSON(BACKUP_KEY,""); }),lastBackup=lb[0],setLastBackup=lb[1];
+    var restoreRef=useRef(null);
     var logRef=useRef(log); logRef.current=log;
     var toastTimer=useRef(null);
 
@@ -335,6 +484,9 @@
     useEffect(function(){
       try{ localStorage.setItem(LS_KEY, JSON.stringify({customer:customer,po:po,date:date,notes:notes,lines:lines,orderId:orderId})); }catch(_){}
     },[customer,po,date,notes,lines,orderId]);
+
+    // ask the browser not to clear this app's saved data when the phone runs low on space
+    useEffect(function(){ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(_){} },[]);
 
     // re-check overdue flags when the app comes back on screen (it may have sat open overnight)
     useEffect(function(){
@@ -415,7 +567,35 @@
         document.body.removeChild(ta); ok(); }
     }
 
+    function saveBackup(){
+      shareOrDownloadFile(backupText(logRef.current,logSet),"vitalix-orders-backup-"+todayISO()+".json","application/json","Order Builder backup");
+      saveJSON(BACKUP_KEY,todayISO()); setLastBackup(todayISO());
+    }
+    function restoreFile(ev){
+      var f=ev.target.files&&ev.target.files[0]; ev.target.value="";
+      if(!f) return;
+      var rd=new FileReader();
+      rd.onload=function(){ restoreText(String(rd.result||"")); };
+      rd.onerror=function(){ alert("Couldn't read that file."); };
+      rd.readAsText(f);
+    }
+    function restoreText(text){
+      var b=parseBackup(text);
+      if(b.error){ alert(b.error); return false; }
+      var m=mergeLogs(logRef.current,b.log);
+      if(!confirm("Restore "+plural(b.log.length,"order")+(b.exported?" from the backup of "+fmtDate(b.exported):"")+"?\n\n"+
+        plural(m.added,"order")+" will be added and "+plural(m.updated,"order")+" updated. Nothing on this phone is deleted.")) return false;
+      writeLog(m.next);
+      if(b.settings&&Object.keys(b.settings).length){ var ns=Object.assign({},logSet,b.settings); setLogSet(ns); saveJSON(LOG_SET_KEY,ns); }
+      showToast("Restored ✓ "+plural(m.added,"added")+", "+m.updated+" updated");
+      return true;
+    }
+
     var today=todayISO();
+    var custNames=customerNames(log);
+    var custList=Object.keys(custNames).map(function(k){return custNames[k];}).sort(function(a,b){return a.localeCompare(b);});
+    var backupAge=daysSince(lastBackup,today);
+    var backupLate=log.length>0&&(backupAge==null||backupAge>30);
     var logRows=log.slice().sort(function(a,b){
       if(a.submitted!==b.submitted) return a.submitted<b.submitted?1:-1;
       return (b.createdAt||0)-(a.createdAt||0);
@@ -515,7 +695,8 @@
           e("h2",null,"Order details"),
           e("div",{className:"fields"},
             e("div",null,e("label",{htmlFor:"cust"},"Customer name"),
-              e("input",{id:"cust",type:"text",value:customer,onChange:function(ev){setCustomer(ev.target.value);},placeholder:"Type customer name…"})),
+              e("input",{id:"cust",type:"text",value:customer,list:"custlist",autoComplete:"off",onChange:function(ev){setCustomer(ev.target.value);},placeholder:"Type customer name…"}),
+              e("datalist",{id:"custlist"},custList.map(function(n){return e("option",{key:n,value:n});}))),
             e("div",null,e("label",{htmlFor:"date"},"Order date"),
               e("input",{id:"date",type:"date",value:date,onChange:function(ev){setDate(ev.target.value);}})),
             e("div",null,e("label",{htmlFor:"po"},"PO # (optional)"),
@@ -637,6 +818,7 @@
             e("button",{className:"x",onClick:function(){setLogView(false);},"aria-label":"Close"},"\u00d7")
           ),
           e("div",{className:"sheetbody"},
+            e("button",{className:"btn primary reportbtn",onClick:function(){setReportView(true);}},"Tub totals by customer"),
             e("div",{className:"chips",role:"tablist"},
               [["open","Open",nOpen],["late","Overdue",nLate],["all","All",log.length]].map(function(c){
                 return e("button",{key:c[0],className:"chip"+(c[0]==="late"&&nLate?" red":"")+(logFilter===c[0]?" on":""),
@@ -649,11 +831,15 @@
               e("button",{className:"btn ghost sm",disabled:!log.length,onClick:function(){shareOrDownloadCSV(logToCSV(logRows));}},"Export CSV"),
               e("button",{className:"btn ghost sm",disabled:!log.length,onClick:function(){copyCSV(logToCSV(logRows));}},"Copy CSV")
             ),
-            e("div",{className:"movebox"},
-              e("b",null,"Moving to your private Claude page?"),
-              e("span",null," Tap below, then paste in the new app's Orders log under “Bring over orders”."),
-              e("button",{className:"btn primary sm",style:{width:"100%",marginTop:"8px"},onClick:function(){setMoveText(moveCode());}},
-                "Copy orders for new app ("+log.length+")")),
+            e("div",{className:"movebox backupbox"},
+              e("b",null,"Backup"),
+              e("span",{className:"bstate"+(backupLate?" late":"")},
+                lastBackup?"Last saved "+fmtDate(lastBackup)+(backupAge>0?" ("+plural(backupAge,"day")+" ago)":" (today)"):"No backup saved yet",
+                log.length?" \u00b7 "+plural(log.length,"order")+" on this phone":""),
+              e("div",{className:"brow"},
+                e("button",{className:"btn primary sm",disabled:!log.length,onClick:saveBackup},"Save backup file"),
+                e("button",{className:"btn ghost sm",onClick:function(){ if(restoreRef.current) restoreRef.current.click(); }},"Restore backup")),
+              e("input",{ref:restoreRef,type:"file",accept:".json,.txt,application/json,text/plain",style:{display:"none"},onChange:restoreFile,"aria-label":"Choose a backup file"})),
             shownRows.length===0?e("div",{className:"empty"},
               log.length===0?"No orders logged yet. When you open or copy an order email, it shows up here."
               :logFilter==="late"?"Nothing overdue.":"No open orders. Everything logged has been invoiced."):null,
@@ -698,7 +884,7 @@
                   onChange:function(ev){setWindow("shipDays",ev.target.value);}}))
             ),
             e("div",{className:"hint",style:{marginTop:"12px"}},
-              "The log is saved on this phone, in this app only. Export a CSV now and then as a backup.")
+              "The log is saved on this phone, in this app only. Save a backup file to iCloud Drive (Files) once a month so a new phone or a cleared Safari doesn't lose it.")
           )
         )
       ):null,
@@ -727,7 +913,7 @@
           e("h4",null,"Add an order by hand"),
           e("p",null,"For an order you sent some other way. You can add the confirmation and invoice dates after."),
           e("div",{className:"fieldgap"},e("label",{htmlFor:"af-c"},"Customer name"),
-            e("input",{id:"af-c",type:"text",value:addForm.customer,onChange:function(ev){setAddForm(Object.assign({},addForm,{customer:ev.target.value,err:""}));}})),
+            e("input",{id:"af-c",type:"text",list:"custlist",autoComplete:"off",value:addForm.customer,onChange:function(ev){setAddForm(Object.assign({},addForm,{customer:ev.target.value,err:""}));}})),
           e("div",{className:"fieldgap"},e("label",{htmlFor:"af-p"},"Plant"),
             e("select",{id:"af-p",value:addForm.plant,onChange:function(ev){setAddForm(Object.assign({},addForm,{plant:ev.target.value}));}},
               PLANTS.map(function(p){return e("option",{key:p.id,value:p.id},p.id+" \u2014 "+p.label);}))),
@@ -753,6 +939,79 @@
             e("button",{className:"btn ghost",onClick:function(){setMoveText(null);}},"Close"))
         )
       ):null,
+      reportView?(function(){
+        var years=reportYears(log,new Date().getFullYear());
+        var r=buildReport(log,rYear,rMonth,rCust);
+        var custOpts=r.yearCustomers.slice();
+        if(rCust&&!custOpts.some(function(c){return c.key===rCust;})) custOpts.unshift({key:rCust,name:custNames[rCust]||rCust});
+        var period=periodLabel(rYear,rMonth);
+        var tons=r.lbs/2000;
+        function csvName(){ return "vitalix-tub-totals-"+rYear+(rMonth?"-"+String(rMonth).padStart(2,"0"):"")+".csv"; }
+        return e("div",{className:"overlay full",onClick:function(){setReportView(false);}},
+          e("div",{className:"sheet log",onClick:function(ev){ev.stopPropagation();},role:"dialog","aria-label":"Tub totals"},
+            e("header",null,
+              e("h3",null,"Tub totals"),
+              e("button",{className:"x",onClick:function(){setReportView(false);},"aria-label":"Close"},"\u00d7")),
+            e("div",{className:"sheetbody"},
+              e("div",{className:"rfilters"},
+                e("div",null,e("label",{htmlFor:"r-y"},"Year"),
+                  e("select",{id:"r-y",className:"rsel",value:rYear,onChange:function(ev){setRYear(+ev.target.value);}},
+                    years.map(function(y){return e("option",{key:y,value:y},y);}))),
+                e("div",null,e("label",{htmlFor:"r-m"},"Month"),
+                  e("select",{id:"r-m",className:"rsel",value:rMonth,onChange:function(ev){setRMonth(+ev.target.value);}},
+                    [e("option",{key:0,value:0},"Whole year")].concat(MONTHS.map(function(m,i){return e("option",{key:i+1,value:i+1},m);})))),
+                e("div",{className:"full"},e("label",{htmlFor:"r-c"},"Customer"),
+                  e("select",{id:"r-c",className:"rsel",value:rCust,onChange:function(ev){setRCust(ev.target.value);}},
+                    [e("option",{key:"",value:""},"All customers")].concat(custOpts.map(function(c){return e("option",{key:c.key,value:c.key},c.name);}))))
+              ),
+              e("div",{className:"mstrip","aria-label":"Tubs by month"},
+                r.byMonth.map(function(n,i){
+                  return e("button",{key:i,className:"mcell"+(rMonth===i+1?" on":"")+(n?"":" zero"),
+                      onClick:function(){setRMonth(rMonth===i+1?0:i+1);},"aria-label":MONTHS[i]+": "+plural(n,"tub")},
+                    e("span",{className:"ml"},MON3[i]),e("span",{className:"mv"},fmtNum(n)));
+                })),
+              e("div",{className:"rtotals"},
+                e("div",{className:"rbox"},e("b",null,fmtNum(r.tubs)),e("span",null,"Tubs")),
+                e("div",{className:"rbox"},e("b",null,fmtNum(r.lbs)),e("span",null,"Pounds")),
+                e("div",{className:"rbox"},e("b",null,tons>=100?fmtNum(Math.round(tons)):tons.toFixed(1)),e("span",null,"Tons"))),
+              e("div",{className:"chips",role:"tablist"},
+                [["customer","By customer"],["product","By tub"]].map(function(c){
+                  return e("button",{key:c[0],className:"chip"+(rMode===c[0]?" on":""),onClick:function(){setRMode(c[0]);}},c[1]);
+                })),
+              r.orders===0?e("div",{className:"empty"},
+                log.length===0?"No orders logged yet. Orders you open or copy from the order email screen are counted here."
+                :"No orders"+(rCust?" for "+(custNames[rCust]||"this customer"):"")+" in "+period+"."):null,
+              r.orders>0&&rMode==="customer"?r.customers.map(function(c){
+                return e("div",{key:c.key,className:"rcard"},
+                  e("div",{className:"rhead"},e("b",null,c.name),e("span",{className:"rt"},plural(c.tubs,"tub"))),
+                  e("div",{className:"rsub"},fmtNum(c.lbs)+" lb \u00b7 "+plural(c.orders,"order")+" \u00b7 "+period),
+                  e("ul",{className:"ritems"},c.items.map(function(it){
+                    return e("li",{key:it.c},
+                      e("span",{className:"q"},fmtNum(it.qty)),
+                      e("span",null,it.d,e("span",{className:"cd"},it.c)),
+                      e("span",{className:"lb"},it.each?fmtNum(it.lbs)+" lb":"\u2014"));
+                  })));
+              }):null,
+              r.orders>0&&rMode==="product"?e("div",{className:"rcard"},
+                e("div",{className:"rhead"},e("b",null,rCust?(custNames[rCust]||""):"All customers"),e("span",{className:"rt"},plural(r.products.length,"product"))),
+                e("div",{className:"rsub"},period),
+                e("ul",{className:"ritems"},r.products.map(function(p){
+                  return e("li",{key:p.c},
+                    e("span",{className:"q"},fmtNum(p.qty)),
+                    e("span",null,p.d,e("span",{className:"cd"},p.c+(rCust?"":" \u00b7 "+plural(p.nCust,"customer")))),
+                    e("span",{className:"lb"},p.each?fmtNum(p.lbs)+" lb":"\u2014"));
+                }))):null,
+              r.orders>0?e("div",{className:"logtools",style:{marginTop:"4px"}},
+                e("button",{className:"btn ghost sm",onClick:function(){shareOrDownloadFile(reportToCSV(r,rMode),csvName(),"text/csv","Tub totals "+period);}},"Export CSV"),
+                e("button",{className:"btn ghost sm",onClick:function(){copyCSV(reportToCSV(r,rMode));}},"Copy CSV")):null,
+              e("div",{className:"hint",style:{marginTop:"10px"}},
+                "Counted by the order date on each email. Same product from two plants shows as two lines (different codes)."+
+                (r.skipped?" "+plural(r.skipped,"order")+" added by hand "+(r.skipped===1?"isn't":"aren't")+" counted because "+(r.skipped===1?"it has":"they have")+" no item list.":"")+
+                (r.noWeight?" "+plural(r.noWeight,"tub")+" had no weight in the name, so "+(r.noWeight===1?"it's":"they're")+" left out of pounds.":""))
+            )
+          )
+        );
+      })():null,
       toast?e("div",{className:"toast",role:"status"},toast):null
     );
   }
